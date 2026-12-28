@@ -1,0 +1,22 @@
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+from Rattle.core.specs.Lemmas.Auto use with_elements
+from Rattle.apyrori_opt.crate.needs use extract_field4_opt-returns-goal
+
+pub ruleset default_tactic = (with_elements)
+
+pub extract_field4_opt-returns {𝓁} : extract_field4_opt-returns-goal {𝓁}
+extract_field4_opt-returns known =
+  ( known.next_run_base-b0.result.0, known.next_run_base-b0.result.1
+  , known.next_run_base-b1.result.0, known.next_run_base-b1.result.1
+  , known.next_run_base-b2.result.0, known.next_run_base-b2.result.1
+  , known.next_run_base-a3.result.0, known.next_run_base-a3.result.1
+  , known.next_run_base-b0.ensures.value
+  , known.next_run_base-b1.ensures.value
+  , known.next_run_base-b2.ensures.value
+  , known.next_run_base-a3.ensures.value
+  , grind
+  , grind
+  , grind
+  )

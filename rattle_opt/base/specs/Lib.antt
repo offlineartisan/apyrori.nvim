@@ -1,0 +1,38 @@
+from Prim.Native.Nat use suc, zero
+from RattleGenerated.Prelude use
+    Bool, List, None, Some, cond, eqb, false, length, leb, ltb, true, ℕ, ◌+◌, ◌-◌, ◌<◌, ◌≤◌, ◌≡◌, ◌≢◌
+from native.List use get_elem?
+
+-- Property: `r` is the first index >= `start` with `xs[r] != sep` (or `length xs`).
+abbrev pub is_skip_sep : List ℕ → ℕ → ℕ → ℕ → Type 0
+is_skip_sep xs sep start r =
+  (start ≤ r)
+  × (r ≤ length xs)
+  × ((j : ℕ) → start ≤ j → j < r → get_elem? xs j ≡ Some sep)
+  × (r < length xs → get_elem? xs r ≢ Some sep)
+
+-- Property: `r` is the first index >= `start` with `xs[r] == sep` (or `length xs`).
+abbrev pub is_scan_nonsep : List ℕ → ℕ → ℕ → ℕ → Type 0
+is_scan_nonsep xs sep start r =
+  (start ≤ r)
+  × (r ≤ length xs)
+  × ((j : ℕ) → start ≤ j → j < r → get_elem? xs j ≢ Some sep)
+  × (r < length xs → get_elem? xs r ≡ Some sep)
+
+-- Property: `(a, b)` is the next maximal non-empty non-`sep` run starting at or after `pos`
+-- (with `a == b == length xs` when no non-`sep` byte exists at or after `pos`).
+abbrev pub is_next_run : List ℕ → ℕ → ℕ → ℕ → ℕ → Type 0
+is_next_run xs sep pos a b =
+  is_skip_sep xs sep pos a × is_scan_nonsep xs sep a b
+
+-- Property: `(s3, e3, found)` is the exact 4th non-empty `sep`-delimited run in `xs`.
+abbrev pub is_fourth_run : List ℕ → ℕ → ℕ → ℕ → Bool → Type 0
+is_fourth_run xs sep s3 e3 found =
+  (a0 : ℕ) × (b0 : ℕ) × (a1 : ℕ) × (b1 : ℕ) × (a2 : ℕ) × (b2 : ℕ) × (a3 : ℕ) × (b3 : ℕ)
+  × is_next_run xs sep 0 a0 b0
+  × is_next_run xs sep b0 a1 b1
+  × is_next_run xs sep b1 a2 b2
+  × is_next_run xs sep b2 a3 b3
+  × (found ≡ ltb a3 b3)
+  × (s3 ≡ cond (ltb a3 b3) a3 0)
+  × (e3 ≡ cond (ltb a3 b3) b3 0)

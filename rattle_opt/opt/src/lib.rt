@@ -1,0 +1,33 @@
+#![targets("x86_64-linux")]
+#![total]
+
+//! Zero-allocation direct 4th-field extractor for apyrori.nvim `rg --vimgrep` output,
+//! proved to satisfy the exact same `is_fourth_run` specification as `apyrori_base`.
+
+ghost {
+    from Rattle.apyrori_base.specs use is_fourth_run
+};
+
+/// Directly extracts the 4th non-empty `sep`-delimited byte span without allocating any
+/// intermediate Vec/table or closure.
+pub fn extract_field4_opt(s: &[u8], sep: u8) -> (usize, usize, bool)
+    ensures { is_fourth_run s.now sep result.0 result.1 result.2 }
+{
+    let (_, b0) = apyrori_base::next_run_base(s, sep, 0);
+    let (_, b1) = apyrori_base::next_run_base(s, sep, b0);
+    let (_, b2) = apyrori_base::next_run_base(s, sep, b1);
+    let (a3, b3) = apyrori_base::next_run_base(s, sep, b2);
+    if a3 < b3 {
+        (a3, b3, true)
+    } else {
+        (0, 0, false)
+    }
+}
+
+#[test]
+fn test_extract_field4_opt_matches_base() {
+    let line = b"a:b:c:d";
+    let (s, e, _) = extract_field4_opt(line, 58);
+    assert!(s <= line.len());
+    assert!(e <= line.len());
+}

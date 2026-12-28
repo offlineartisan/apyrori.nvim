@@ -1,0 +1,24 @@
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Rattle.apyrori_base.crate.given use scan_nonsep_base-given, skip_sep_base-given
+from RattleGenerated.Prelude use Some, length, ℕ, ◌-◌, ◌<◌, ◌≤◌, ◌≡◌, ◌≢◌
+from native.List use get_elem?
+
+abbrev pub skip_sep_base {𝓁} : skip_sep_base-given {𝓁, _}
+skip_sep_base = record {
+  skip = λ now.
+    (now.args.start ≤ now.i)
+    × (now.i ≤ length now.s.now)
+    × ((j : ℕ) → now.args.start ≤ j → j < now.i → get_elem? now.s.now j ≡ Some now.sep);
+  skip-measure = λ now. length now.s - now.i;
+}
+
+abbrev pub scan_nonsep_base {𝓁} : scan_nonsep_base-given {𝓁, _}
+scan_nonsep_base = record {
+  scan = λ now.
+    (now.args.start ≤ now.i)
+    × (now.i ≤ length now.s.now)
+    × ((j : ℕ) → now.args.start ≤ j → j < now.i → get_elem? now.s.now j ≢ Some now.sep);
+  scan-measure = λ now. length now.s - now.i;
+}

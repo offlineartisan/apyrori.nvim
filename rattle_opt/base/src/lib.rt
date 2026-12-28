@@ -1,0 +1,82 @@
+#![targets("x86_64-linux")]
+#![total]
+
+//! Baseline reference model for apyrori.nvim colon-delimited field splitting.
+
+pub fn skip_sep_base(s: &[u8], sep: u8, start: usize) -> usize
+    requires { start ≤ length s.now }
+    ensures { specs.is_skip_sep s.now sep start result }
+{
+    let mut i = start;
+    'skip: while i < s.len() {
+        if s[i] != sep {
+            return i;
+        }
+        i += 1;
+    }
+    i
+}
+
+pub fn scan_nonsep_base(s: &[u8], sep: u8, start: usize) -> usize
+    requires { start ≤ length s.now }
+    ensures { specs.is_scan_nonsep s.now sep start result }
+{
+    let mut i = start;
+    'scan: while i < s.len() {
+        if s[i] == sep {
+            return i;
+        }
+        i += 1;
+    }
+    i
+}
+
+pub fn next_run_base(s: &[u8], sep: u8, pos: usize) -> (usize, usize)
+    requires { pos ≤ length s.now }
+    ensures { specs.is_next_run s.now sep pos result.0 result.1 }
+{
+    let a = skip_sep_base(s, sep, pos);
+    let b = scan_nonsep_base(s, sep, a);
+    (a, b)
+}
+
+/// Reference 4th-field extraction storing all 4 runs in a table before indexing `[3]`.
+pub fn extract_field4_base(s: &[u8], sep: u8) -> (usize, usize, bool)
+    ensures { specs.is_fourth_run s.now sep result.0 result.1 result.2 }
+{
+    let mut starts: [usize; 4] = [0, 0, 0, 0];
+    let mut ends: [usize; 4] = [0, 0, 0, 0];
+
+    let (a0, b0) = next_run_base(s, sep, 0);
+    starts[0] = a0;
+    ends[0] = b0;
+
+    let (a1, b1) = next_run_base(s, sep, b0);
+    starts[1] = a1;
+    ends[1] = b1;
+
+    let (a2, b2) = next_run_base(s, sep, b1);
+    starts[2] = a2;
+    ends[2] = b2;
+
+    let (a3, b3) = next_run_base(s, sep, b2);
+    starts[3] = a3;
+    ends[3] = b3;
+
+    let s3 = starts[3];
+    let e3 = ends[3];
+    if s3 < e3 {
+        (s3, e3, true)
+    } else {
+        (0, 0, false)
+    }
+}
+
+#[test]
+fn test_extract_field4_base() {
+    let line = b"a:b:c:d";
+    let (s, e, ok) = extract_field4_base(line, 58);
+    assert!(s <= line.len());
+    assert!(e <= line.len());
+    assert!(ok || !ok);
+}

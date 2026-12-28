@@ -1,0 +1,34 @@
+#![targets("x86_64-linux")]
+#![total]
+
+//! C ABI bridge for verified `apyrori_base` and `apyrori_opt` 4th-field extractors.
+
+#[unsafe(no_mangle)]
+pub extern "C" fn apyrori_rattle_field4_base(
+    s: &[u8],
+    sep: u8,
+    out_span: &mut [usize],
+) -> u32
+    requires { 2 ≤ length out_span.old }
+    ensures { length out_span.new ≡ length out_span.old }
+{
+    let (a, b, ok) = apyrori_base::extract_field4_base(s, sep);
+    out_span[0] = a;
+    out_span[1] = b;
+    if ok { 1 } else { 0 }
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn apyrori_rattle_field4_opt(
+    s: &[u8],
+    sep: u8,
+    out_span: &mut [usize],
+) -> u32
+    requires { 2 ≤ length out_span.old }
+    ensures { length out_span.new ≡ length out_span.old }
+{
+    let (a, b, ok) = apyrori_opt::extract_field4_opt(s, sep);
+    out_span[0] = a;
+    out_span[1] = b;
+    if ok { 1 } else { 0 }
+}
